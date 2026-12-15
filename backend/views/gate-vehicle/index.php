@@ -69,7 +69,8 @@ $this->render('_confirm_popup');
                         '<strong>' . (int)($counts[$key] ?? 0) . '</strong>' . Html::encode($tileLabels[$key]),
                         $selected ? ['index'] : ['index', 'GateVehicleSearch' => ['status' => $key]],
                         [
-                            'class' => "gv-tile gv-$key" . ($selected ? ' selected' : ''),
+                            'class' => "gv-tile gv-$key" . ($selected ? ' selected' : '')
+                                . (($key === 'today' && (int)($counts[$key] ?? 0) > 0) ? ' gv-alert' : ''),
                             'title' => $tileHelp[$key],
                         ]
                     ) ?>
@@ -240,6 +241,16 @@ $this->render('_confirm_popup');
     .gv-tiles a.gv-tile { border: 1px solid transparent !important; outline: none; }
     .gv-tiles a.gv-tile.selected { border-color: #198754 !important; }
     .gv-tiles a.gv-tile:focus-visible { outline: 2px solid #4a6f82; }
+
+    /* "Expires today" with a count above 0: red blinking border (hover and selected rules below/above still win) */
+    .gv-tiles a.gv-tile.gv-alert:not(.selected) { border-color: #dc3545 !important; animation: gv-blink 1s ease-in-out infinite; }
+    @keyframes gv-blink {
+        0%, 100% { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0); }
+        50%      { box-shadow: 0 0 0 4px rgba(220, 53, 69, .65); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .gv-tiles a.gv-tile.gv-alert:not(.selected) { animation: none; box-shadow: 0 0 0 2px rgba(220, 53, 69, .65); }
+    }
 
     .gv-tiles a.gv-tile:not(.selected):hover { border-color: #4a6f82 !important; }
 
