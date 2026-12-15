@@ -1,0 +1,91 @@
+.send-invoice-form h1{
+    color: #fed700 ;
+    position: relative;
+    margin-bottom: 31px;
+    font-weight: 900;
+    text-transform: uppercase;
+    padding-bottom: 11px
+}
+
+.send-invoice-form h1:before{
+    content: "";
+    background: rgba(195, 10, 10, 0.9);
+    bottom: 0px;
+    height: 4px;
+    position: absolute;
+    width: 80px;    
+}
+
+.send-invoice-form .send-form {
+    background: #6e8290;
+    box-shadow: 0px 17px 20px 10px #00000026;
+    transform: none;
+    max-width: 800px;
+    width: 100%;
+    border: 1px solid #ccc;
+    padding: 35px 25px;
+    margin: 0 auto;
+}
+
+
+.send-invoice-form .send-form .form-group label {
+    width: 100%;
+    display: block;
+    color: #ffffff;
+    font-weight: 600;
+    text-transform: capitalize;
+    font-size: 14px;
+    margin-bottom: 6px;
+}
+
+.send-invoice-form .send-form .form-group input, 
+.send-invoice-form .send-form .form-group select {
+    border-radius: 0px;
+    border: solid 1px #6e8290;
+    width: 100%;
+    min-width: auto;
+    height: 46px;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 0 10px;
+}
+
+
+
+.send-invoice-form .send-form .buttons button.btn{
+    width: 100%;
+    background: #fed700 !important;
+    border-color: #2e6da4 !important;
+    border-radius: 0px;
+    padding: 12px 15px;
+    color: #000000;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.send-invoice-form .send-form form#booking-form {
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.send-invoice-form .send-form form#booking-form .form-group {
+    width: 50%;
+    padding-left: 10px;
+    padding-right: 10px;
+}
+
+.send-invoice-form .send-form form#booking-form .form-group .form-group {
+    width: 100%;
+    padding: 0px;
+    margin-bottom: 16px;
+}
+
+.send-invoice-form .send-form form#booking-form .form-group.addition {
+    width: 100%;
+}
+
+.send-invoice-form .send-form form#booking-form .buttons {
+    padding-left: 10px;
+    padding-right: 10px;
+    width: 100%;
+}

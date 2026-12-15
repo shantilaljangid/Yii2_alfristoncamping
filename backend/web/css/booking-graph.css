@@ -1,0 +1,41 @@
+#myChartContainer {
+    width: 5px;  /* or any size you want */
+    height: 5px; /* or any size you want */
+    flex: 1;
+    padding: 10px;
+}
+#chartWrapper {
+    display: flex;
+    justify-content: space-between;
+}
+
+#myChartContainer, #myChartContainer2 {
+    flex: 1;
+    padding: 10px;
+}
+#chartWrapper {
+    display: flex;
+    flex-direction: column;
+}
+
+#chartWrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.chartContainer {
+    margin: 20px;
+    width: 50%;
+    height: 400px; /* You can adjust this value to your liking */
+}
+
+.chartContainer.full-width {
+    width: 100%;
+}
+
+.pie-chart-wrapper {
+    display: flex;
+    justify-content: space-around;
+    width: 100%;
+}

@@ -1,0 +1,205 @@
+body {
+    display: flex;
+    align-items: center; /* centers children vertically */
+    height: 100vh; /* sets minimum height to 100% of the viewport height */
+    margin: 0; /* removes default body margin */
+    padding: 3em; /* adds a bit of space around your form */
+    box-sizing: border-box; /* ensures padding and border are included in total width and height */
+}
+.bookings-form-container {
+/*     min-width: 600px; /* adjust as per your need */ */
+/*     width: 100%; */
+/*     border: 1px solid #ccc; /* just to visualize */ */
+/*     padding: 20px; */
+/*     transform: translateY(80px); */
+}
+/* 
+
+.bookings-form-container {
+    max-width: 800px;
+    width: 100%;
+    border: 1px solid #ccc;
+    padding: 35px;
+    margin: 0 auto;
+}
+
+.bookings-form .form-group .btn {
+    background-color: #44c767;
+    border-radius: 28px;
+    border: 1px solid #18ab29;
+    display: inline-block;
+    cursor: pointer;
+    color: #ffffff;
+    font-size: 15px;
+    padding: 16px 15px;
+    text-decoration: none;
+}
+.date-picker {
+    box-sizing: content-box;
+}
+.date-inline {
+    display: flex;
+    justify-content: center;
+}
+.date-inline .form-group {
+    margin: 0 10px;  
+}
+.bookings-form .form-group {
+    margin-top:1px;
+}
+.people-count {
+    display: flex;
+    justify-content: center;
+}
+
+.people-count .form-group {
+    margin: 0 10px; 
+}
+.additional-count {
+    display: flex;
+    justify-content: center;
+}
+
+.additional-count .form-group {
+    margin: 0 10px;  
+}
+
+ */
+
+
+/* ===================================
+new ds css start here
+==================================== */
+
+
+body.d-flex.flex-column {
+    padding: 0px;
+}   
+
+.navbar form button.btn:focus,
+.navbar form button.btn:hover,
+.navbar form button.btn {
+    border: solid 1px #fed700;
+    border-radius: 0px;
+    color: #fed700;
+}
+
+main {
+    width: 100%;
+}
+
+
+nav ol.breadcrumb {
+    background: #f2f2f2;
+}
+
+nav ol.breadcrumb li.breadcrumb-item a {
+    color: #000000;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+nav ol.breadcrumb {
+    background: #f2f2f2;
+    padding: 10px 20px;
+}
+
+
+
+.bookings-update h1,
+.bookings-create h1 {
+    color: #fed700 !important;
+    position: relative;
+    margin-bottom: 31px;
+    font-weight: 900;
+    text-transform: uppercase;
+    padding-bottom: 11px;
+}
+
+.bookings-update h1:before,
+.bookings-create h1:before {
+    content: "";
+    background: rgba(195, 10, 10, 0.9);
+    bottom: 0px;
+    height: 4px;
+    position: absolute;
+    width: 80px;
+}
+
+
+
+.bookings-update .bookings-form-container,
+.bookings-create .bookings-form-container {
+    background: #6e8290;
+    /* border: none; */
+    box-shadow: 0px 17px 20px 10px #00000026;
+}
+
+.bookings-update .bookings-form-container .bookings-form .additional-count,
+.bookings-update .bookings-form-container .bookings-form .people-count,
+.bookings-update .bookings-form-container .bookings-form .date-inline, 
+.bookings-create .bookings-form-container .bookings-form .additional-count,
+.bookings-create .bookings-form-container .bookings-form .people-count,
+.bookings-create .bookings-form-container .bookings-form .date-inline {
+    display: grid;
+    grid-template-columns: repeat(2, 2fr);
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+
+.bookings-update .bookings-form-container .bookings-form form .your-custom-class,
+.bookings-update .bookings-form-container .bookings-form form .form-group,
+.bookings-create .bookings-form-container .bookings-form form .your-custom-class,
+.bookings-create .bookings-form-container .bookings-form form .form-group {
+    margin: 0px 0 12px;
+}
+
+.bookings-update .bookings-form-container .bookings-form form .your-custom-class select,
+.bookings-update .bookings-form-container .bookings-form form .form-group input, 
+.bookings-update .bookings-form-container .bookings-form form .form-group select, 
+.bookings-create .bookings-form-container .bookings-form form .your-custom-class select,
+.bookings-create .bookings-form-container .bookings-form form .form-group input, 
+.bookings-create .bookings-form-container .bookings-form form .form-group select {
+    border-radius: 0px;
+    border: solid 1px #6e8290;
+    width: 100%;
+    min-width: auto;
+    height: 46px;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 0 10px;
+}
+
+
+.bookings-update .bookings-form-container .bookings-form form .help-block,
+.bookings-create .bookings-form-container .bookings-form form .help-block {
+    font-size: 13px;
+    color: #b30d0d;
+    font-weight: 500;
+}
+
+
+.bookings-update .bookings-form-container .bookings-form form .form-group button.btn,
+.bookings-create .bookings-form-container .bookings-form form .form-group button.btn {
+    width: 100%;
+    background: #fed700 !important;
+    border-color: #2e6da4 !important;
+    border-radius: 0px;
+    padding: 12px 15px;
+    color: #000000;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+
+.bookings-update .bookings-form-container .bookings-form form .form-group label,
+.bookings-create .bookings-form-container .bookings-form form .form-group label {
+    width: 100%;
+    display: block;
+    color: #ffffff;
+    font-weight: 600;
+    text-transform: capitalize;
+    font-size: 14px;
+    margin-bottom: 6px;
+}

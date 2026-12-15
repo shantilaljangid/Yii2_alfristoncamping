@@ -1,0 +1,70 @@
+User-agent: AhrefsBot
+
+Disallow: /
+
+
+
+User-agent: Baiduspider
+
+Disallow: /
+
+
+
+User-agent: Yandex
+
+Disallow: /
+
+
+
+User-agent: MJ12bot
+
+Disallow: /
+
+
+
+User-agent: rogerbot
+
+Disallow: /
+
+
+
+User-agent: EtaoSpider
+
+Disallow: /
+
+
+
+User-agent: Sosospider
+
+Disallow: /
+
+
+
+User-agent: Sogou spider
+
+Disallow: /
+
+
+
+User-agent: moget
+
+Disallow: /
+
+
+
+User-agent: ichiro
+
+Disallow: /
+
+
+
+User-agent: *
+
+Disallow: /themes
+
+Disallow: /upload
+
+Disallow: /cgi-bin
+
+
+Sitemap: https://www.alfristoncamping.com/sitemap.xml

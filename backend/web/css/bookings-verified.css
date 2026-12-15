@@ -1,0 +1,302 @@
+/* .button-row__create {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+ */
+.form-inline .field-ModelField {
+    display: flex;
+    flex-direction: row;
+}
+.new-flex-class {
+    display: inline-block;
+    margin-right: 10px;
+}
+.align-button {
+    margin-top: 20px;
+}
+.custom-btn {
+    background-color: grey !important;
+    border: 1px solid black !important;
+}
+
+.narrow-column {
+/*     width: 30px !important; */
+    text-align: center;
+    vertical-align: middle;
+}
+/* this is for the grid view columns verified views*/
+.header-narrow {
+    text-align: center;
+    vertical-align: middle;
+/*     background-color: darkgrey !important;
+    border: 1px solid black !important; */
+}
+/* this is for the grid view header verified views ID, I will do the whole column same*/
+.header-narrow a {
+    text-decoration: none;  /* Remove underline from hyperlinks */
+/*     color: white !important; */
+}
+.wide-column {
+/*     min-width: 250px !important; */
+    text-align: center !important;
+    vertical-align: middle !important;
+}
+.success {
+    background-color: #0f8605;
+    font-weight: bold;
+}
+ul.pagination li a, ul.pagination li span {
+    padding: 10px; /* adding space around the page numbers */
+}
+
+ul.pagination li.active span {
+    background-color: #f90;
+}
+.table .action-column {
+    text-align: center;
+    vertical-align: middle;
+    background-color: green !important;
+    border: 1px solid black !important;
+}
+
+
+
+
+/* ===================================
+new ds css start here
+==================================== */
+
+
+/* 
+main .bookings-bookings-verified .button-row__create {
+    align-items: flex-end;
+}
+
+
+main .bookings-bookings-verified .button-row__create .btn.custom-btn {
+    color: #fff;
+    background: #337ab7 !important;
+    border-color: #2e6da4 !important;
+    font-size: 14px;
+    border-radius: 3px;
+    letter-spacing: 0px;
+    margin: 0px;
+    height: 39px;
+    position: relative;
+    top: -2px;
+}
+
+main .bookings-bookings-verified .button-row__create form {
+    margin-left: auto;
+}
+
+main .bookings-bookings-verified .button-row__create form .new-flex-class {
+    position: relative;
+    margin-left: 10px;
+    margin-right: 0px;
+}
+main .bookings-bookings-verified .button-row__create form .new-flex-class .help-block {
+    position: absolute;
+    font-size: 11px;
+    color: red;
+    font-weight: 500;
+}
+
+
+main .bookings-bookings-verified .button-row__create form .new-flex-class label.control-label {
+    font-size: 12px;
+    text-transform: uppercase;
+    font-weight: 700;
+    display: block;
+    margin-bottom: 4px;
+}
+
+main .bookings-bookings-verified .button-row__create form .new-flex-class input.form-control {
+    color: #555;
+    background-color: #fff;
+    background-image: none;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+ */
+
+
+main .bookings-bookings-verified .summary {
+    margin-bottom: 11px;
+    font-size: 13px;
+    text-transform: uppercase;
+}
+
+main .bookings-bookings-verified .summary b {
+    font-weight: 600;
+}
+
+/* 
+.bookings-bookings-verified table.table thead tr th.header-narrow {
+    background: #6e8290 !important;
+    border-color: #84919a !important;
+    font-size: 14px;
+    color: #fff;
+}
+
+.bookings-bookings-verified table.table thead tr th.header-narrow a.desc {
+    font-size: 14px;
+}
+
+.bookings-bookings-verified table.table thead tr th.header-narrow a {
+    font-size: 14px;
+    display: block;
+}
+
+
+.bookings-bookings-verified table.table thead tr 
+ th.action-column {
+    background-color: #55c255 !important;
+    color: #ffffff;
+    border-color: #55c255 !important;
+}
+
+.bookings-bookings-verified table.table thead tr td input.form-control {
+    border-radius: 0px;
+    border: solid 1px #6e8290;
+}
+
+
+
+.bookings-bookings-verified table.table td.narrow-column select,
+.bookings-bookings-verified table.table tr.success td select,
+.bookings-bookings-verified table.table thead tr td input.form-control, .bookings-bookings-verified table.table thead tr td select {
+    border-radius: 0px;
+    border: solid 1px #6e8290;
+    width: 100%;
+    min-width: auto;
+    height: 35px;
+}
+
+.bookings-bookings-verified table.table thead tr td select {
+    min-width: 74px;
+    font-size: 13px;
+}
+
+
+.bookings-bookings-verified table.table tr.success td {
+    color: #ffffff !important;
+    font-size: 14px;
+    font-weight: bold;
+} */
+
+
+.bookings-bookings-verified .grid-view {
+    /* overflow-y: hidden;
+    //overflow-x: scroll; */
+}
+
+/* 
+.bookings-bookings-verified table.table tbody tr td.wide-column,
+.bookings-bookings-verified table.table td.narrow-column {
+    font-size: 12px;
+}
+
+
+.bookings-bookings-verified table.table tr.success td a {
+    color: #ffffff;
+}
+.bookings-bookings-verified table.table tbody tr td a {
+    color: #000000;
+    font-size: 12px;
+} */
+/* 
+.bookings-bookings-verified ul.pagination {
+    display: flex;
+    align-items: center;
+}
+
+.bookings-bookings-verified ul.pagination li.next a,
+.bookings-bookings-verified ul.pagination li.prev {
+    background: #000000;
+    color: #fff;
+}
+
+
+.bookings-bookings-verified ul.pagination li a {
+    display: block;
+    padding: 0px 10px;
+    text-decoration: none;
+    color: #000;
+}
+
+.bookings-bookings-verified ul.pagination li.active a{
+    background: #337ab7;
+    color: #fff;
+}
+
+
+.bookings-bookings-verified ul.pagination li {
+    margin-right: 2px;
+} */
+
+
+
+body.bookings-verified main > .container {
+    max-width: 100%;
+    box-sizing: border-box;
+}
+body.bookings-verified main > .container table.table {
+    width: 100%;
+    max-width: 100%;
+}
+
+
+
+body.bookings-verified table.table tbody tr td a .glyphicon-eye-open {
+    background-image: url('../img/eye.svg');
+    width: 12px;
+    height: 12px;
+    display: block;
+    background-size: contain;
+    background-position: center;
+    font-size: 0px;
+}
+
+
+body.bookings-verified table.table tbody tr td a .glyphicon-pencil {
+    background-image: url('../img/edit.svg');
+    width: 12px;
+    height: 12px;
+    display: block;
+    background-size: contain;
+    background-position: center;
+    font-size: 0px;
+}
+
+
+body.bookings-verified table.table tbody tr td a .glyphicon-trash {
+    background-image: url('../img/delete.svg');
+    width: 12px;
+    height: 12px;
+    display: block;
+    background-size: contain;
+    background-position: center;
+    font-size: 0px;
+}
+
+
+body.bookings-verified table.table tbody tr td a .glyphicon-email {
+    background-image: url('../img/email.svg');
+    width: 15px;
+    height: 13px;
+    display: block;
+    background-size: contain;
+    background-position: center;
+    font-size: 0px;
+    background-repeat: no-repeat;
+}
+
+body.bookings-verified main > .container table.table tbody tr td {
+    vertical-align: middle;
+}
+
+body.bookings-verified main > .container table.table tbody tr td a {
+    display: inline-block;
+}

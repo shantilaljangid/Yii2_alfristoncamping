@@ -1,0 +1,80 @@
+
+.top_login {
+    min-height: 600px;
+}
+
+.top_login h1.modal-title {
+    color: #fed700 !important;
+    position: relative;
+    margin-bottom: 31px;
+    font-weight: 900;
+    text-transform: uppercase;
+    padding-bottom: 11px;
+}
+
+.top_login h1.modal-title:before {
+    content: "";
+    background: rgba(195, 10, 10, 0.9);
+    bottom: 0px;
+    height: 4px;
+    position: absolute;
+    width: 80px;
+}
+
+
+.top_login .top_login-container {
+    background: #6e8290;
+    box-shadow: 0px 17px 20px 10px #00000026;
+    max-width: 800px;
+    width: 100%;
+    border: 1px solid #ccc;
+    padding: 35px;
+    margin: 0 auto;
+    transform: none;
+}
+
+.top_login .top_login-container .form-group {
+    margin:0px 0 20px;
+}
+
+.top_login .top_login-container .form-group label {
+    width: 100%;
+    display: block;
+    color: #ffffff;
+    font-weight: 600;
+    text-transform: capitalize;
+    font-size: 14px;
+    margin-bottom: 6px;
+}
+
+
+.top_login .top_login-container .form-group input.form-control {
+    border-radius: 0px;
+    border: solid 1px #6e8290;
+    width: 100%;
+    min-width: auto;
+    height: 46px;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 0 10px;
+}
+
+.top_login .top_login-container .buttons button.btn {
+    width: 100%;
+    background: #fed700 !important;
+    border-color: #fed700 !important;
+    border-radius: 0px;
+    padding: 12px 15px;
+    color: #000000;
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 15px;
+}
+
+
+
+.bookings-verified main nav ol.breadcrumb {
+    width: 100%;
+    max-width: 1320px;
+    margin: 0 auto;
+}
