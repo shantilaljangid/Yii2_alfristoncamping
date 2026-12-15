@@ -445,6 +445,46 @@ $this->registerCss($badgeCss);
 
 $this->registerCss(<<<'CSS'
 
+/* Gate Events - guest name link: text colour, underlined, blue on hover (same as the Overstay Alerts links) */
+.grid-view a.gate-guest-link {
+    color: inherit !important;
+    text-decoration: underline !important;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+.grid-view a.gate-guest-link:hover,
+.grid-view a.gate-guest-link:focus {
+    color: #0d6efd !important;
+}
+
+/* Gate events / Gate commands tabs: the open tab is solid dark, the other one looks like a button */
+.gate-tabs { border-bottom: 3px solid #4a6f82; gap: 10px; }
+.gate-tabs .nav-link {
+    background: #eef2f5;
+    border: 1px solid #d5dde3;
+    border-bottom: 0;
+    border-radius: 6px 6px 0 0;
+    color: #4b5b66;
+    font-weight: 600;
+    padding: 9px 18px;
+    margin-bottom: 0;
+}
+.gate-tabs .nav-link:hover { background: #dde5ea; color: #1f353f; }
+.gate-tabs .nav-link:focus-visible { outline: 2px solid #4a6f82; outline-offset: 2px; }
+.gate-tabs .nav-link.active,
+.gate-tabs .nav-link.active:hover,
+.gate-tabs .nav-link.active:focus {
+    background: #4a6f82;
+    border-color: #4a6f82;
+    color: #fff;
+    font-weight: 700;
+}
+.gate-tabs .nav-link.active .badge {
+    background: #fff !important;
+    color: #2f4752 !important;
+}
+
 /* Opened Gate Events - Full Row Highlight */
 .grid-view table tbody tr.acp-row-opened > td {
     background: #eaf7ee !important;
@@ -1639,7 +1679,7 @@ JS
             <?php endif; ?>
 
             <!-- Tabs: one table at a time (plain links, no JavaScript) -->
-            <ul class="nav nav-tabs mb-3">
+            <ul class="nav nav-tabs gate-tabs mb-3">
                 <li class="nav-item">
                     <?= Html::a(
                         'Gate events <span class=\'badge bg-secondary badge-secondary\'>' . $eventCount . '</span>',
@@ -1663,6 +1703,8 @@ JS
                 'dataProvider' => $commands,
                 'filterModel' => $commandSearch,
                 'filterUrl' => ['index', 'tab' => 'commands'],
+                // "Done" commands get the same green row (left line + hover) as the opened rows in Gate events
+                'rowOptions' => fn($c) => ['class' => ($c['display_status'] ?? '') === 'done' ? 'acp-row-opened' : ''],
                 // 'options' => ['class' => 'grid-view table-responsive'],
                 'emptyText' => 'No gate commands yet.',
                 'columns' => [
@@ -1673,18 +1715,28 @@ JS
                         'contentOptions' => ['class' => 'narrow-column'],
                         'headerOptions' => [
                             'class' => 'header-narrow',
-                            'style' => 'text-align:center; white-space:normal; width:60px;'
+                            'style' => 'text-align:center; white-space:normal; width:7%;'
                         ],
                     ],
 
                     [
                         'attribute' => 'created_at',
                         'label' => 'Sent at',
+                        'format' => 'raw',
                         'contentOptions' => ['class' => 'narrow-column'],
                         'headerOptions' => [
                             'class' => 'header-narrow',
-                            'style' => 'text-align:center; white-space:normal; width:150px;'
+                            'style' => 'text-align:center; white-space:normal; width:15%;'
                         ],
+                        // 10 Dec 2026, with the time under it (shown as stored, no time zone change)
+                        'value' => function ($c) {
+                            $t = !empty($c['created_at']) ? strtotime($c['created_at']) : false;
+                            if (!$t) {
+                                return '<span class="text-muted">-</span>';
+                            }
+                            return Html::encode(date('d M Y', $t))
+                                . '<br><small class="text-muted">' . Html::encode(date('H:i:s', $t)) . '</small>';
+                        },
                         'filter' => Html::input(
                             'date',
                             'GateCommandSearch[created_at]',
@@ -1693,6 +1745,9 @@ JS
                         ),
                     ],
 
+                    // "By" is hidden (there is only one admin). The username is still saved with every command;
+                    // remove the comment marks below to show the column again (and update the column widths).
+                    /*
                     [
                         'attribute' => 'username',
                         'label' => 'By',
@@ -1703,6 +1758,7 @@ JS
                             'style' => 'text-align:center; white-space:normal; width:110px;'
                         ],
                     ],
+                    */
 
                     [
                         'attribute' => 'gate',
@@ -1726,7 +1782,7 @@ JS
                         'contentOptions' => ['class' => 'narrow-column'],
                         'headerOptions' => [
                             'class' => 'header-narrow',
-                            'style' => 'text-align:center; white-space:normal; width:80px;'
+                            'style' => 'text-align:center; white-space:normal; width:9%;'
                         ],
                     ],
 
@@ -1743,7 +1799,7 @@ JS
                         'contentOptions' => ['class' => 'narrow-column'],
                         'headerOptions' => [
                             'class' => 'header-narrow',
-                            'style' => 'text-align:center; white-space:normal; width:140px;'
+                            'style' => 'text-align:center; white-space:normal; width:17%;'
                         ],
                     ],
 
@@ -1751,10 +1807,10 @@ JS
                         'attribute' => 'reason',
                         'label' => 'Reason',
                         'value' => fn($c) => ($c['reason'] ?? '') !== '' ? $c['reason'] : '-',
-                        'contentOptions' => ['class' => 'narrow-column'],
+                        'contentOptions' => ['class' => 'narrow-column', 'style' => 'white-space:normal; overflow-wrap:anywhere;'],
                         'headerOptions' => [
                             'class' => 'header-narrow',
-                            'style' => 'text-align:center; white-space:normal; width:220px;'
+                            'style' => 'text-align:center; white-space:normal; width:27%;'
                         ],
                     ],
 
@@ -1787,7 +1843,7 @@ JS
                         'contentOptions' => ['class' => 'narrow-column'],
                         'headerOptions' => [
                             'class' => 'header-narrow',
-                            'style' => 'text-align:center; white-space:normal; width:100px;'
+                            'style' => 'text-align:center; white-space:normal; width:11%;'
                         ],
                     ],
 
@@ -1795,10 +1851,10 @@ JS
                         'attribute' => 'result',
                         'label' => 'Result',
                         'value' => fn($c) => $c['result'] ?: '-',
-                        'contentOptions' => ['class' => 'narrow-column'],
+                        'contentOptions' => ['class' => 'narrow-column', 'style' => 'white-space:normal; overflow-wrap:anywhere;'],
                         'headerOptions' => [
                             'class' => 'header-narrow',
-                            'style' => 'text-align:center; white-space:normal;'
+                            'style' => 'text-align:center; white-space:normal; width:14%;'
                         ],
                     ],
 
@@ -2055,7 +2111,7 @@ JS
                             return Html::a(
                                 Html::encode($name !== '' ? $name : 'Booking #' . $e->booking_id),
                                 ['bookings/view', 'id' => $e->booking_id],
-                                ['target' => '', 'rel' => 'noopener', 'title' => 'Open booking']
+                                ['target' => '', 'rel' => 'noopener', 'title' => 'Open booking', 'class' => 'gate-guest-link']
                             ) . '<br><small class="text-muted">' . $sub . '</small>';
                         },
                         'contentOptions' => ['class' => 'narrow-column', 'style' => 'text-align:center;'],
@@ -2107,10 +2163,12 @@ JS
                                         'data-gate-confirm' => '1',
                                         'data-tone'    => 'primary',
                                         'data-title'   => 'Change meeting status to "' . $newLabel . '"?',
-                                        'data-message' => 'Booking #' . (int)$e->booking_id
-                                            . ($guestName !== '' ? ' (' . $guestName . ')' : '')
+                                        'data-message' => 'Please confirm this change.',
+                                        // shown as bullet points in the popup ("|" separates the points, so it is removed from the name)
+                                        'data-points'  => 'Booking #' . (int)$e->booking_id
+                                            . ($guestName !== '' ? ' (' . str_replace('|', '', $guestName) . ')' : '')
                                             . ' will be marked as "' . $newLabel . '".'
-                                            . "\n" . 'This applies to the whole booking, so every gate event of this booking shows the new status.',
+                                            . '|This applies to the whole booking, so every gate event of this booking shows the new status.',
                                         'data-ok'      => 'Yes, mark as ' . $newLabel,
                                     ]
                                 )

@@ -269,16 +269,28 @@ $headerOptions = [
                         [
                             'attribute'      => 'changed_at',
                             'label'          => 'When',
+                            'format'         => 'raw',
+                            // 10 Dec 2026, with the time under it (shown as stored, no time zone change)
+                            'value'          => function ($r) {
+                                $t = !empty($r['changed_at']) ? strtotime($r['changed_at']) : false;
+                                if (!$t) {
+                                    return '<span class="text-muted">-</span>';
+                                }
+                                return Html::encode(date('d M Y', $t))
+                                    . '<br><small class="text-muted">' . Html::encode(date('H:i:s', $t)) . '</small>';
+                            },
                             // 'contentOptions' => ['style' => 'width:170px; white-space:nowrap;'],
                             // 'headerOptions'  => ['style' => 'width:170px;'],
                         ],
+                        // "Changed by" is hidden (there is only one admin). The username is still saved in the log;
+                        // remove the comment marks below to show the column again (and update the column widths in the CSS).
+                        /*
                         [
                             'attribute'      => 'username',
                             'label'          => 'Changed by',
-                            // 'contentOptions' => ['style' => 'width:130px;'],
-                            // 'headerOptions'  => ['style' => 'width:130px;'],
                             'value'          => fn($r) => $r['username'] ?: '-',
                         ],
+                        */
                         [
                             'attribute'      => 'name',
                             'label'          => 'Setting',
@@ -589,12 +601,18 @@ $headerOptions = [
     }
     .gate-settings .gs-history-table td.gs-wrap {
         white-space: normal !important;
-        word-break: break-all !important;
+        word-break: normal !important;
         overflow-wrap: anywhere !important;
         overflow: visible !important;
         text-overflow: clip !important;
         max-width: none;
     }
+    /* Change History column widths (ID, When, Setting, Old value, New value) */
+    .gate-settings .gs-history-table thead th:nth-child(1) { width: 8%; }
+    .gate-settings .gs-history-table thead th:nth-child(2) { width: 17%; }
+    .gate-settings .gs-history-table thead th:nth-child(3) { width: 25%; }
+    .gate-settings .gs-history-table thead th:nth-child(4),
+    .gate-settings .gs-history-table thead th:nth-child(5) { width: 25%; }
 
     /* ---------- Jump link / back link ---------- */
     html { scroll-behavior: smooth; }

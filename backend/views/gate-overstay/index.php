@@ -186,7 +186,7 @@ JS
                 <div class="os-tile os-reminded has-tip" tabindex="0" data-tip="Cases where a guest reminder was sent today.">
                     <strong><?= $remindedToday ?></strong>Guests reminded today
                 </div>
-                <div class="os-tile os-staff has-tip" tabindex="0" data-tip="Shows whether a staff alert email was sent today.">
+                <div class="os-tile os-staff has-tip <?= (!$staffAlerted && $openCount > 0) ? 'is-warning' : '' ?>" tabindex="0" data-tip="Shows whether a staff alert email was sent today.">
                     <strong><?= $staffAlerted ? 'Sent' : 'Not sent' ?></strong>Staff alert today
                 </div>
                 <div class="os-tile os-closed has-tip" tabindex="0" data-tip="Cases closed since the 1st of this month.">
@@ -266,7 +266,9 @@ JS
                                 $b->booking_person_first_name . ' ' .
                                 $b->booking_person_last_name
                             ))
-                            . '<br>' . Html::encode($b->phone)
+                            . '<br>' . ($b->phone
+                                ? Html::a(Html::encode($b->phone), 'tel:' . preg_replace('/[^\d+]/', '', $b->phone))
+                                : '')
                             . '<br>' . Html::mailto(Html::encode($b->booking_person_email), $b->booking_person_email);
                         },
                     ],
@@ -341,7 +343,7 @@ JS
                             ['class' => 'form-control']
                         ),
                         'value' => fn(GateOverstay $m) => $m->detected_at
-                        ? date('d M Y', strtotime($m->detected_at)) . '<br><small>' . date('H:i', strtotime($m->detected_at)) . '</small>'
+                        ? date('d M Y', strtotime($m->detected_at)) . '<br><small>' . date('H:i:s', strtotime($m->detected_at)) . '</small>'
                         : '—',
                     ],
 
@@ -535,7 +537,7 @@ JS
     .overstay-grid .overstay-guest { overflow-wrap: anywhere; }
 
     /* Summary cards: wrapping row of soft coloured blocks (same look as Staff & Emergency Vehicles) */
-    .os-tiles { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+    .os-tiles { display: flex; flex-wrap: wrap; gap: 12px; margin: 24px 0; }  /* top margin merges with the intro's mb-3 (16px), so it must be larger than 16px to show */
     .os-tile {
         flex: 1 1 150px;
         padding: 10px 14px;
@@ -544,7 +546,7 @@ JS
         font-size: 13px;
         line-height: 1.3;
     }
-    .os-tile strong { display: block; font-size: 24px; }
+    .os-tile strong { display: block; font-size: 24px; white-space: nowrap; }  /* "Not sent" / "13 days" stay on one line */
 
     .overstay-note {
         display: -webkit-box;
@@ -650,7 +652,18 @@ JS
     .os-closed   { background: #d1e7dd; color: #0a3622; }  /* Closed: soft green */
 
     /* Need follow-up with a count above 0: solid red border */
-    .os-tile.is-urgent { border-color: #dc3545; }
+    .os-tile.is-urgent { border-color: #dc3545; animation: os-blink 1s ease-in-out infinite; }
+    @keyframes os-blink {
+        0%, 100% { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0); }
+        50%      { box-shadow: 0 0 0 4px rgba(220, 53, 69, .65); }
+    }
+
+    /* Staff alert "Not sent" while cases are open: steady amber warning (no blinking) */
+    .os-tile.os-staff.is-warning { background: #ffe8b3; color: #664d03; border-color: #e0a800; }
+
+    @media (prefers-reduced-motion: reduce) {
+        .os-tile.is-urgent { animation: none; box-shadow: 0 0 0 2px rgba(220, 53, 69, .65); }
+    }
 
 
 </style>
