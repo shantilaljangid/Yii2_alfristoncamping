@@ -173,23 +173,23 @@ JS
                 </p>
             </div>
 
-            <div class="overstay-summary">
-                <div class="has-tip" tabindex="0" data-tip="Vehicles currently flagged as overstaying.">
+            <div class="overstay-summary os-tiles">
+                <div class="os-tile os-open has-tip" tabindex="0" data-tip="Vehicles currently flagged as overstaying.">
                     <strong><?= $openCount ?></strong>Open cases
                 </div>
-                <div class="has-tip" tabindex="0" data-tip="Days overdue for the oldest open case.">
+                <div class="os-tile os-longest has-tip" tabindex="0" data-tip="Days overdue for the oldest open case.">
                     <strong><?= $oldestDays ?> <?= $oldestDays === 1 ? 'day' : 'days' ?></strong>Longest overstay
                 </div>
-                <div class="has-tip <?= $needFollowUp ? 'is-urgent' : '' ?>" tabindex="0" data-tip="Open cases with 3 guest reminders sent. Please contact these guests directly.">
+                <div class="os-tile os-followup has-tip <?= $needFollowUp ? 'is-urgent' : '' ?>" tabindex="0" data-tip="Open cases with 3 guest reminders sent. Please contact these guests directly.">
                     <strong><?= $needFollowUp ?></strong>Need follow-up
                 </div>
-                <div class="has-tip" tabindex="0" data-tip="Cases where a guest reminder was sent today.">
+                <div class="os-tile os-reminded has-tip" tabindex="0" data-tip="Cases where a guest reminder was sent today.">
                     <strong><?= $remindedToday ?></strong>Guests reminded today
                 </div>
-                <div class="has-tip" tabindex="0" data-tip="Shows whether a staff alert email was sent today.">
+                <div class="os-tile os-staff has-tip" tabindex="0" data-tip="Shows whether a staff alert email was sent today.">
                     <strong><?= $staffAlerted ? 'Sent' : 'Not sent' ?></strong>Staff alert today
                 </div>
-                <div class="has-tip" tabindex="0" data-tip="Cases closed since the 1st of this month.">
+                <div class="os-tile os-closed has-tip" tabindex="0" data-tip="Cases closed since the 1st of this month.">
                     <strong><?= $closedMonth ?></strong>Closed this month
                 </div>
             </div>
@@ -534,21 +534,17 @@ JS
 
     .overstay-grid .overstay-guest { overflow-wrap: anywhere; }
 
-    .overstay-summary {
-        display: grid;
-        grid-template-columns: repeat(6, 1fr);
-        gap: 8px;
-        margin-bottom: 10px;
-    }
-    .overstay-summary div {
-        padding: 8px 10px;
-        background: #fff;
-        border-left: 3px solid #4a6f82;
+    /* Summary cards: wrapping row of soft coloured blocks (same look as Staff & Emergency Vehicles) */
+    .os-tiles { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+    .os-tile {
+        flex: 1 1 150px;
+        padding: 10px 14px;
+        border: 1px solid transparent;
+        border-radius: 6px;
         font-size: 13px;
         line-height: 1.3;
     }
-    .overstay-summary div.is-urgent { border-left-color: #dc3545; }
-    .overstay-summary strong { display: block; font-size: 18px; }
+    .os-tile strong { display: block; font-size: 24px; }
 
     .overstay-note {
         display: -webkit-box;
@@ -646,25 +642,15 @@ JS
         width: 180px;
     }
 
-    .overstay-summary > div:nth-child(1) { --card: #dc3545; }  /* Open cases: red */
-    .overstay-summary > div:nth-child(2) { --card: #d9730d; }  /* Longest overstay: orange */
-    .overstay-summary > div:nth-child(3) { --card: #b02a8f; }  /* Need follow-up: pink */
-    .overstay-summary > div:nth-child(4) { --card: #0d6efd; }  /* Guests reminded: blue */
-    .overstay-summary > div:nth-child(5) { --card: #0f7c8c; }  /* Staff alert: teal */
-    .overstay-summary > div:nth-child(6) { --card: #198754; }  /* Closed: green */
+    .os-open     { background: #f8d7da; color: #58151c; }  /* Open cases: soft red */
+    .os-longest  { background: #ffe5d0; color: #7a3b00; }  /* Longest overstay: soft orange */
+    .os-followup { background: #f7d9ee; color: #5c1349; }  /* Need follow-up: soft pink */
+    .os-reminded { background: #cfe2ff; color: #052c65; }  /* Guests reminded: soft blue */
+    .os-staff    { background: #cff1f5; color: #05434d; }  /* Staff alert: soft teal */
+    .os-closed   { background: #d1e7dd; color: #0a3622; }  /* Closed: soft green */
 
-    .overstay-summary > div { border-left-color: var(--card) !important; }
-    .overstay-summary > div > strong { color: var(--card) !important; }
-
-    /* Need follow-up mein count ho to red */
-    .overstay-summary > div.is-urgent { --card: #dc3545; }
-
-     @media (max-width: 992px) {
-        .overstay-summary { grid-template-columns: repeat(3, 1fr); }
-    }
-    @media (max-width: 576px) {
-        .overstay-summary { grid-template-columns: repeat(2, 1fr); }
-    }
+    /* Need follow-up with a count above 0: solid red border */
+    .os-tile.is-urgent { border-color: #dc3545; }
 
 
 </style>
