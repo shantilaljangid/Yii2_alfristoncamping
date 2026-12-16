@@ -53,6 +53,9 @@ class GateSetting extends ActiveRecord
         self::GUEST_REVIEW_URL, self::GUEST_EXTRA_NOTE,
     ];
 
+    /** Settings whose value is never written to the change history (gate_setting_log) or shown in it. */
+    const SECRET_KEYS = [self::GUEST_WIFI_PASSWORD];
+
     public static function tableName()
     {
         return '{{%gate_setting}}';
@@ -103,10 +106,13 @@ class GateSetting extends ActiveRecord
         $row->updated_at = $now;
         $row->save(false);
 
+        // secret values (e.g. the WiFi password) are not kept in the history: the log only records that it changed
+        $secret = in_array($name, self::SECRET_KEYS, true);
+
         Yii::$app->db->createCommand()->insert('{{%gate_setting_log}}', [
             'name'       => $name,
-            'old_value'  => $old,
-            'new_value'  => $value,
+            'old_value'  => $secret ? null : $old,
+            'new_value'  => $secret ? '' : $value,
             'changed_by' => $userId,
             'changed_at' => $now,
         ])->execute();

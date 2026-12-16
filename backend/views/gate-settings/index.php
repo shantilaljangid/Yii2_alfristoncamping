@@ -9,6 +9,25 @@ $this->registerCssFile("@web/css/bookings-verified.css");
 $this->registerCssFile("@web/css/block-booking-detail.css");
 $this->registerCssFile("@web/css/gate-settings.css");
 
+// WiFi password field: password-style input with a Show / Hide button
+$this->registerCss('.gate-settings .gs-pw{display:flex;gap:8px;align-items:stretch}.gate-settings .gs-pw .form-control{flex:1 1 auto;min-width:0}.gate-settings .gs-pw .gs-pw-toggle{flex:0 0 auto;min-width:68px}');
+$this->registerJs(<<<'JS'
+(function () {
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('.gs-pw-toggle') : null;
+    if (!b) { return; }
+    var input = b.parentNode.querySelector('input');
+    if (!input) { return; }
+    var show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    b.textContent = show ? 'Hide' : 'Show';
+    b.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+    b.setAttribute('aria-pressed', show ? 'true' : 'false');
+  });
+})();
+JS
+);
+
 /** @var backend\models\GateSettingsForm $model */
 /** @var yii\data\ActiveDataProvider $log */
 
@@ -169,7 +188,10 @@ $headerOptions = [
 
                         <?= $form->field($model, 'guestQuietHours')->textInput(['placeholder' => 'e.g. 10:30 pm to 7:30 am']) ?>
                         <?= $form->field($model, 'guestWifiName')->textInput() ?>
-                        <?= $form->field($model, 'guestWifiPassword')->textInput()->hint('Shown to the guest in the welcome email. It is also visible in the change history below.') ?>
+                        <?= $form->field($model, 'guestWifiPassword', [
+                            'template' => "{label}\n<div class=\"gs-pw\">{input}<button type=\"button\" class=\"btn btn-outline-secondary gs-pw-toggle\" aria-label=\"Show password\" aria-pressed=\"false\">Show</button></div>\n{hint}\n{error}",
+                        ])->passwordInput(['autocomplete' => 'new-password'])
+                          ->hint('Shown to the guest in the welcome email. It is not saved in the change history.') ?>
                         <?= $form->field($model, 'guestEmergencyPhone')->textInput(['placeholder' => 'e.g. 01234 567890'])
                             ->hint('Shown in the welcome email (emergency) and the thank-you email (lost property). The email always tells guests to call 999 first.') ?>
                         <?= $form->field($model, 'guestEmergencyNote')->textarea(['rows' => 2, 'style' => 'height:auto;', 'placeholder' => 'e.g. Warden on site 24 hours. Fire point is by the shower block.']) ?>
@@ -302,12 +324,18 @@ $headerOptions = [
                             'attribute'      => 'old_value',
                             'label'          => 'Old value',
                             'contentOptions' => ['class' => 'gs-wrap'],
-                            'value'          => fn($r) => $r['old_value'] ?? '(default)',
+                            // secret settings (WiFi password) are never shown: old value "-", new value "Changed"
+                            'value'          => fn($r) => in_array($r['name'], \common\models\GateSetting::SECRET_KEYS, true)
+                                ? '-'
+                                : ($r['old_value'] ?? '(default)'),
                         ],
                         [
                             'attribute'      => 'new_value',
                             'label'          => 'New value',
                             'contentOptions' => ['class' => 'gs-wrap'],
+                            'value'          => fn($r) => in_array($r['name'], \common\models\GateSetting::SECRET_KEYS, true)
+                                ? 'Changed'
+                                : $r['new_value'],
                         ],
                     ],
                 ]); ?>

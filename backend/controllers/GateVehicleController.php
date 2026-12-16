@@ -62,9 +62,11 @@ class GateVehicleController extends Controller
     public function actionCreate()
     {
         $model = new GateVehicle(['category' => 'staff', 'active' => 1]);
-        if ($model->load(Yii::$app->request->post()) && $model->save()) {
-            Yii::$app->session->setFlash('success', "Vehicle {$model->plate} added. The gates pick it up within a minute.");
-            return $this->redirect(['index']);
+        if ($model->load(Yii::$app->request->post())) {
+            if ($model->save()) {
+                Yii::$app->session->setFlash('success', $this->vehicleLabel($model) . ' was added. The gates pick it up within a minute.');
+                return $this->redirect(['index']);
+            }
         }
         return $this->render('create', ['model' => $model]);
     }
@@ -72,9 +74,11 @@ class GateVehicleController extends Controller
     public function actionUpdate($id)
     {
         $model = $this->findModel($id);
-        if ($model->load(Yii::$app->request->post()) && $model->save()) {
-            Yii::$app->session->setFlash('success', "Vehicle {$model->plate} updated.");
-            return $this->redirect(['index']);
+        if ($model->load(Yii::$app->request->post())) {
+            if ($model->save()) {
+                Yii::$app->session->setFlash('success', $this->vehicleLabel($model) . ' was updated.');
+                return $this->redirect(['index']);
+            }
         }
         return $this->render('update', ['model' => $model]);
     }
@@ -83,18 +87,34 @@ class GateVehicleController extends Controller
     public function actionToggle($id)
     {
         $model = $this->findModel($id);
+        $label = $this->vehicleLabel($model);
+        $word = $model->active ? 'off' : 'on';
         $model->active = $model->active ? 0 : 1;
-        $model->save(false);
-        Yii::$app->session->setFlash('success', "Vehicle {$model->plate} " . ($model->active ? 'activated.' : 'deactivated.'));
+        if ($model->save(false)) {
+            Yii::$app->session->setFlash('success', $label . ' was switched ' . $word . '.');
+        } else {
+            Yii::$app->session->setFlash('danger', $label . ' could not be switched ' . $word . '.');
+        }
         return $this->redirect(Yii::$app->request->referrer ?: ['index']);
     }
 
     public function actionDelete($id)
     {
         $model = $this->findModel($id);
-        $model->delete();
-        Yii::$app->session->setFlash('success', "Vehicle {$model->plate} removed.");
+        $label = $this->vehicleLabel($model); // read before delete
+        if ($model->delete() !== false) {
+            Yii::$app->session->setFlash('success', $label . ' was removed.');
+        } else {
+            Yii::$app->session->setFlash('danger', $label . ' could not be removed. Please try again.');
+        }
         return $this->redirect(Yii::$app->request->referrer ?: ['index']);
+    }
+
+    /** "Vehicle AB12XYZ (John Smith)" for the messages (plain text, the page strips tags and shows it as text). */
+    private function vehicleLabel(GateVehicle $model): string
+    {
+        $name = trim((string)$model->name);
+        return 'Vehicle ' . $model->plate . ($name !== '' ? ' (' . $name . ')' : '');
     }
 
     private function findModel($id): GateVehicle
