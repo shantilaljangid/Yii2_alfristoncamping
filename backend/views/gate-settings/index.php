@@ -78,6 +78,19 @@ $headerOptions = [
 
     <div class="container-outer">
         <div class="container">
+            <?php
+            // the address that is SAVED now (not what is typed in the form), because that is where the emails go
+            $guestTestTo = trim((string)(\common\models\GateSetting::all()[\common\models\GateSetting::GUEST_MAIL_TEST_TO] ?? ''));
+            if ($guestTestTo !== ''):
+                $this->registerCss('.gate-settings .gate-test-banner{background:#dc3545;color:#fff;border-radius:8px;padding:10px 16px;margin-bottom:16px;font-size:14px}');
+            ?>
+                <div class="gate-test-banner" role="alert">
+                    <b>Guest email TEST MODE is ON.</b> Every guest email (welcome, thank-you and overstay reminders) goes to
+                    <b><?= Html::encode($guestTestTo) ?></b> only. Real guests are not getting any emails.
+                    To send emails to guests, clear the "Test mode" address in the Guest emails section below and save.
+                </div>
+            <?php endif; ?>
+
             <!-- Description and Change History Link -->
             <div class="gs-intro-row">
                 <p class="gs-intro">
