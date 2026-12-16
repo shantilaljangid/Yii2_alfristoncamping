@@ -1662,12 +1662,16 @@ var openList = document.querySelector('details.acp-panel[open]');
 var meetingModal = document.getElementById('meetingNotesModal');
 var meetingModalOpen = meetingModal && meetingModal.classList.contains('show');
 
+// confirm popup (Open entry gate, Open exit gate, Emergency, Met status, Export CSV)
+var confirmPopupOpen = document.querySelector('.gm-overlay.is-open');
+
 if (
     !document.hidden &&
     !typing &&
     !openList &&
     !(lb && lb.classList.contains('open')) &&
-    !meetingModalOpen
+    !meetingModalOpen &&
+    !confirmPopupOpen
 ) {
     location.reload();
 }
@@ -1715,7 +1719,7 @@ JS
                         'contentOptions' => ['class' => 'narrow-column'],
                         'headerOptions' => [
                             'class' => 'header-narrow',
-                            'style' => 'text-align:center; white-space:normal; width:7%;'
+                            'style' => 'text-align:center; white-space:normal; width:6%;'
                         ],
                     ],
 
@@ -1726,7 +1730,7 @@ JS
                         'contentOptions' => ['class' => 'narrow-column'],
                         'headerOptions' => [
                             'class' => 'header-narrow',
-                            'style' => 'text-align:center; white-space:normal; width:15%;'
+                            'style' => 'text-align:center; white-space:normal; width:12%;'
                         ],
                         // 10 Dec 2026, with the time under it (shown as stored, no time zone change)
                         'value' => function ($c) {
@@ -1782,7 +1786,7 @@ JS
                         'contentOptions' => ['class' => 'narrow-column'],
                         'headerOptions' => [
                             'class' => 'header-narrow',
-                            'style' => 'text-align:center; white-space:normal; width:9%;'
+                            'style' => 'text-align:center; white-space:normal; width:7%;'
                         ],
                     ],
 
@@ -1799,7 +1803,7 @@ JS
                         'contentOptions' => ['class' => 'narrow-column'],
                         'headerOptions' => [
                             'class' => 'header-narrow',
-                            'style' => 'text-align:center; white-space:normal; width:17%;'
+                            'style' => 'text-align:center; white-space:normal; width:12%;'
                         ],
                     ],
 
@@ -1810,7 +1814,7 @@ JS
                         'contentOptions' => ['class' => 'narrow-column', 'style' => 'white-space:normal; overflow-wrap:anywhere;'],
                         'headerOptions' => [
                             'class' => 'header-narrow',
-                            'style' => 'text-align:center; white-space:normal; width:27%;'
+                            'style' => 'text-align:center; white-space:normal; width:30%;'
                         ],
                     ],
 
@@ -1843,7 +1847,7 @@ JS
                         'contentOptions' => ['class' => 'narrow-column'],
                         'headerOptions' => [
                             'class' => 'header-narrow',
-                            'style' => 'text-align:center; white-space:normal; width:11%;'
+                            'style' => 'text-align:center; white-space:normal; width:7%;'
                         ],
                     ],
 
@@ -1854,7 +1858,7 @@ JS
                         'contentOptions' => ['class' => 'narrow-column', 'style' => 'white-space:normal; overflow-wrap:anywhere;'],
                         'headerOptions' => [
                             'class' => 'header-narrow',
-                            'style' => 'text-align:center; white-space:normal; width:14%;'
+                            'style' => 'text-align:center; white-space:normal; width:26%;'
                         ],
                     ],
 
