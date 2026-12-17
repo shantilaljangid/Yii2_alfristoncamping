@@ -989,6 +989,7 @@ $this->registerJs(<<<'JS'
   var REASONS_ON  = ['Fire alarm', 'Medical emergency', 'Police / security incident', 'Gate or barrier fault', 'Drill / test'];
   var REASONS_OFF = ['All clear', 'False alarm', 'Drill finished', 'Gate fault fixed'];
   var overlay, box, lastFocus, pending;
+  var activeTa = null;   // the reason box of the popup that is open (null = no reason box)
 
   function h(tag, cls, text) { var e = document.createElement(tag); if (cls) { e.className = cls; } if (text) { e.textContent = text; } return e; }
 
@@ -1005,7 +1006,8 @@ $this->registerJs(<<<'JS'
     var mode = btn.getAttribute('data-reason') || '';          // '' | 'optional' | 'required'
     if (!overlay) {
       overlay = h('div', 'gm-overlay');
-      overlay.addEventListener('mousedown', function (e) { if (e.target === overlay) { close(); } });
+      // a click outside closes the popup, but not while a reason has been typed (use Cancel for that)
+      overlay.addEventListener('mousedown', function (e) { if (e.target === overlay && !(activeTa && activeTa.value.trim() !== '')) { close(); } });
       document.body.appendChild(overlay);
     }
     overlay.innerHTML = '';
@@ -1045,11 +1047,13 @@ $this->registerJs(<<<'JS'
     if (btn.getAttribute('data-warning')) { body.appendChild(h('div', 'gm-warn', btn.getAttribute('data-warning'))); }
 
     var ta = null, ok;
+    activeTa = null;
     if (mode) {
       body.appendChild(h('label', 'gm-label', btn.getAttribute('data-reason-label') || (mode === 'required' ? 'Reason (required)' : 'Note (optional)')));
       ta = h('textarea', 'gm-text'); ta.maxLength = 150; ta.id = 'gm-reason';
       ta.placeholder = btn.getAttribute('data-reason-placeholder') || (mode === 'required' ? 'Why is emergency mode needed? (min 3 characters)' : 'For example: all clear');
       body.appendChild(ta);
+      activeTa = ta;
       var hint = null;
         if (mode === 'required') {
         hint = h('div', 'gm-hint', 'Minimum 3 characters needed to enable the button (0/3)');
@@ -1121,7 +1125,7 @@ $this->registerJs(<<<'JS'
         form.submit();
     });
     box.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') { close(); return; }
+      if (e.key === 'Escape') { if (!(ta && ta.value.trim() !== '')) { close(); } return; }   // Esc does not close while a reason is typed
       if (e.key === 'Tab') {                                   // keep Tab inside the popup
         var f = box.querySelectorAll('button:not([disabled]), textarea');
         if (!f.length) { return; }
@@ -2792,14 +2796,19 @@ $js = <<<JS
     closeBtn.addEventListener('click', closeModal);
     cancelBtn.addEventListener('click', closeModal);
 
+    // a click outside or Esc closes the popup, but not while a note has been typed (use Cancel or the cross)
+    function hasTypedNote() {
+        return textarea.value.trim() !== '';
+    }
+
     modal.addEventListener('click', function (event) {
-        if (event.target === modal) {
+        if (event.target === modal && !hasTypedNote()) {
             closeModal();
         }
     });
 
     document.addEventListener('keydown', function (event) {
-        if (event.key === 'Escape' && modal.classList.contains('show')) {
+        if (event.key === 'Escape' && modal.classList.contains('show') && !hasTypedNote()) {
             closeModal();
         }
     });
