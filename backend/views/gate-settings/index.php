@@ -78,6 +78,7 @@ $headerOptions = [
 
     <div class="container-outer">
         <div class="container">
+            <?= $this->render('//gate/_emergency_banner') ?>
             <?php
             // the address that is SAVED now (not what is typed in the form), because that is where the emails go
             $guestTestTo = trim((string)(\common\models\GateSetting::all()[\common\models\GateSetting::GUEST_MAIL_TEST_TO] ?? ''));
