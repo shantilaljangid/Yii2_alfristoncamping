@@ -485,6 +485,21 @@ $this->registerCss(<<<'CSS'
     color: #2f4752 !important;
 }
 
+/* Tab loader: top bar, spinner in the clicked tab, and a message card in the middle of the screen */
+.gate-tab-loader{position:fixed;top:0;left:0;right:0;bottom:0;z-index:100001;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.55)}
+.gate-tab-loader[hidden]{display:none}
+.gate-tab-loader-card{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #d5dde3;border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.18);padding:16px 26px;color:#2f4752;font-weight:700;font-size:15px}
+.gate-spin{display:inline-block;width:22px;height:22px;border:3px solid #4a6f82;border-right-color:transparent;border-radius:50%;animation:gate-spin .7s linear infinite}
+@keyframes gate-spin{to{transform:rotate(360deg)}}
+#gate-loadbar{position:fixed;top:0;left:0;width:100%;height:3px;z-index:100002;overflow:hidden;display:none;background:rgba(74,111,130,.2)}
+#gate-loadbar.is-on{display:block}
+#gate-loadbar:before{content:"";position:absolute;top:0;bottom:0;left:-40%;width:40%;background:#4a6f82;animation:gate-bar 1s ease-in-out infinite}
+@keyframes gate-bar{from{left:-40%}to{left:100%}}
+.gate-tabs .nav-link.is-loading{pointer-events:none}
+.gate-tabs .nav-link.is-loading:after{content:"";display:inline-block;width:12px;height:12px;margin-left:8px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:gate-spin .7s linear infinite;vertical-align:-1px}
+.gate-tabs.is-loading .nav-link:not(.is-loading){pointer-events:none;opacity:.6}
+@media(prefers-reduced-motion:reduce){.gate-spin,.gate-tabs .nav-link.is-loading:after{animation:none}#gate-loadbar:before{animation:none;left:0;width:100%}}
+
 /* Opened Gate Events - Full Row Highlight */
 .grid-view table tbody tr.acp-row-opened > td {
     background: #eaf7ee !important;
@@ -1126,6 +1141,46 @@ $this->registerJs(<<<'JS'
 JS
 , View::POS_END);
 
+// Tab loader: the tabs are normal links (the page reloads), so show that something is happening
+$this->registerJs(<<<'TABJS'
+(function () {
+  var bar = document.getElementById('gate-loadbar');
+  var box = document.getElementById('gate-tab-loader');
+  var text = document.getElementById('gate-tab-loader-text');
+  var tabs = document.querySelector('.gate-tabs');
+  var current = null, timer = null;
+  if (!bar || !box || !tabs) { return; }
+
+  function stop() {
+    bar.classList.remove('is-on');
+    box.hidden = true;
+    tabs.classList.remove('is-loading');
+    if (current) { current.classList.remove('is-loading'); current.removeAttribute('aria-busy'); current = null; }
+    if (timer) { clearTimeout(timer); timer = null; }
+  }
+  function start(link) {
+    current = link;
+    link.classList.add('is-loading');
+    link.setAttribute('aria-busy', 'true');
+    tabs.classList.add('is-loading');
+    text.textContent = 'Loading ' + (link.getAttribute('data-gate-tab') || 'data') + '...';
+    bar.classList.add('is-on');
+    box.hidden = false;
+    timer = setTimeout(stop, 20000);   // safety: never leave the loader stuck if the page does not load
+  }
+
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest ? e.target.closest('a[data-gate-tab]') : null;
+    if (!a || a.classList.contains('active') || e.defaultPrevented) { return; }
+    if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) { return; }   // new tab / window: no loader
+    start(a);
+  });
+  // coming back with the browser Back button can show the page from cache with the loader still on
+  window.addEventListener('pageshow', function (e) { if (e.persisted) { stop(); } });
+})();
+TABJS
+, View::POS_END);
+
 if ($tab !== 'commands') {
     $this->registerCss(<<<'CSS'
 .acp-rangebar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 8px;background:#fff;border:1px solid #e3e6ea;border-radius:8px;padding:8px 12px;margin-bottom:10px}
@@ -1700,17 +1755,27 @@ JS
                     <?= Html::a(
                         'Gate events <span class=\'badge bg-secondary badge-secondary\'>' . $eventCount . '</span>',
                         ['index', 'tab' => 'events'],
-                        ['class' => 'nav-link' . ($tab === 'events' ? ' active' : '')]
+                        ['class' => 'nav-link' . ($tab === 'events' ? ' active' : ''), 'data-gate-tab' => 'Gate events']
                     ) ?>
                 </li>
                 <li class="nav-item">
                     <?= Html::a(
                         'Gate commands <span class=\'badge bg-secondary badge-secondary\'>' . $commandCount . '</span>',
                         ['index', 'tab' => 'commands'],
-                        ['class' => 'nav-link' . ($tab === 'commands' ? ' active' : '')]
+                        ['class' => 'nav-link' . ($tab === 'commands' ? ' active' : ''), 'data-gate-tab' => 'Gate commands']
                     ) ?>
                 </li>
             </ul>
+
+            <!-- Loader: shown while another tab is loading (see the script at the end of this file) -->
+            <div id="gate-loadbar" aria-hidden="true"></div>
+            <div id="gate-tab-content" class="gate-tab-content">
+            <div id="gate-tab-loader" class="gate-tab-loader" role="status" aria-live="polite" hidden>
+                <div class="gate-tab-loader-card">
+                    <span class="gate-spin" aria-hidden="true"></span>
+                    <span id="gate-tab-loader-text">Loading...</span>
+                </div>
+            </div>
 
             <?php if ($tab === "commands"): ?>
 
@@ -2308,6 +2373,7 @@ JS
             ]); ?>
 
             <?php endif; ?>
+            </div><!-- /#gate-tab-content -->
 
         </div>
     </div>
