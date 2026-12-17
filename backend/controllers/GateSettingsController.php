@@ -28,13 +28,16 @@ class GateSettingsController extends Controller
                         'allow' => true,
                         'roles' => ['@'],
                         'matchCallback' => function ($rule, $action) {
-                            if (User::isUserAdmin(Yii::$app->user->identity->username)) {
-                                return true;
-                            }
-                            return $this->redirect(Yii::$app->params['siteUrl']);
+                            return (bool) User::isUserAdmin(Yii::$app->user->identity->username);
                         },
                     ],
                 ],
+                'denyCallback' => function () {
+                    if (Yii::$app->user->isGuest) {
+                        return Yii::$app->user->loginRequired();
+                    }
+                    return Yii::$app->response->redirect(Yii::$app->params['siteUrl']);
+                },
             ],
             'verbs' => [
                 'class' => VerbFilter::class,
