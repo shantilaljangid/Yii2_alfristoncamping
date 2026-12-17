@@ -11,8 +11,23 @@ $this->registerCssFile("@web/css/gate-settings.css");
 
 // WiFi password field: password-style input with a Show / Hide button
 $this->registerCss('.gate-settings .gs-pw{display:flex;gap:8px;align-items:stretch}.gate-settings .gs-pw .form-control{flex:1 1 auto;min-width:0}.gate-settings .gs-pw .gs-pw-toggle{flex:0 0 auto;min-width:68px}');
+$this->registerCss('
+.gate-settings .gs-tip{position:relative;display:inline-block;width:18px;height:18px;line-height:18px;margin-left:6px;border-radius:50%;background:#78909c;color:#fff;font-size:12px;font-weight:700;text-align:center;cursor:help;vertical-align:middle;text-transform:none;letter-spacing:0}
+.gate-settings .gs-tip:hover,.gate-settings .gs-tip:focus,.gate-settings .gs-tip.is-open{background:#4a6f82;outline:0}
+.gate-settings .gs-tip-box{display:none;position:absolute;z-index:50;left:calc(100% + 10px);top:50%;transform:translateY(-50%);width:300px;max-width:80vw;padding:10px 14px;border-radius:4px;background:#333;color:#fff;font-size:13px;font-weight:400;line-height:1.45;text-align:left;text-transform:none;letter-spacing:0;cursor:default;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.gate-settings .gs-tip-box b{display:block;margin-bottom:2px;font-size:13px}
+.gate-settings .gs-tip:hover .gs-tip-box,.gate-settings .gs-tip:focus .gs-tip-box,.gate-settings .gs-tip.is-open .gs-tip-box{display:block}
+@media (max-width:767px){.gate-settings .gs-tip-box{left:0;top:calc(100% + 8px);transform:none;width:260px}}
+');
 $this->registerJs(<<<'JS'
 (function () {
+  // "?" icon: a tap toggles the tooltip (touch screens); the click must not activate the label
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest('.gs-tip') : null;
+    var open = document.querySelectorAll('.gs-tip.is-open');
+    for (var i = 0; i < open.length; i++) { if (open[i] !== t) { open[i].classList.remove('is-open'); } }
+    if (t) { e.preventDefault(); t.classList.toggle('is-open'); }
+  });
   document.addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('.gs-pw-toggle') : null;
     if (!b) { return; }
@@ -29,6 +44,12 @@ JS
 );
 
 /** @var backend\models\GateSettingsForm $model */
+// Label text + a small "?" icon. The hint text shows in a tooltip on hover / keyboard focus / tap (instead of under the field).
+$tip = function ($attr, $text) use ($model) {
+    $label = Html::encode($model->getAttributeLabel($attr));
+    return $label . ' <span class="gs-tip" tabindex="0" role="button" aria-label="Help: ' . $label . '">?'
+        . '<span class="gs-tip-box" role="tooltip"><b>' . $label . '</b>' . Html::encode($text) . '</span></span>';
+};
 /** @var yii\data\ActiveDataProvider $log */
 
 $this->title = 'Gate Settings';
@@ -133,20 +154,20 @@ $headerOptions = [
                         <div class="row">
                             <div class="col-sm-6">
                                 <?= $form->field($model, 'accessFromTime')
-                                    ->input('time', ['step' => 60])
-                                    ->hint('00:00 = from midnight. Use your check-in time, e.g. 12:00.') ?>
+                                    ->label($tip('accessFromTime', '00:00 = from midnight. Use your check-in time, e.g. 12:00.'))
+                                    ->input('time', ['step' => 60]) ?>
                             </div>
 
                             <div class="col-sm-6">
                                 <?= $form->field($model, 'accessToTime')
-                                    ->input('time', ['step' => 60])
-                                    ->hint('23:59 = until midnight. Use your check-out time, e.g. 11:00.') ?>
+                                    ->label($tip('accessToTime', '23:59 = until midnight. Use your check-out time, e.g. 11:00.'))
+                                    ->input('time', ['step' => 60]) ?>
                             </div>
                         </div>
 
                         <?= $form->field($model, 'exitGraceHours')
-                            ->input('number', ['min' => 0, 'max' => 48])
-                            ->hint('0 to 48. Extra hours after the "Entry until" time on the leaving day. For example, 12 means booked cars can still leave until 12 hours after that time.') ?>
+                            ->label($tip('exitGraceHours', '0 to 48. Extra hours after the "Entry until" time on the leaving day. For example, 12 means booked cars can still leave until 12 hours after that time.'))
+                            ->input('number', ['min' => 0, 'max' => 48]) ?>
 
                         <?= $form->field($model, 'exitPolicy')->radioList(
                             GateSettingsForm::POLICIES,
@@ -176,12 +197,12 @@ $headerOptions = [
                         </div>
 
                         <?= $form->field($model, 'alertEmail')
+                            ->label($tip('alertEmail', 'An email is sent here when the gate PC has not checked in for 15 minutes, and again when it is back online. Separate more than one address with commas. Leave empty to switch the alert off.'))
                             ->textarea([
                                 'rows'        => 3,
                                 'style'       => 'height:auto;',
                                 'placeholder' => 'e.g. manager@example.com, owner@example.com',
-                            ])
-                            ->hint('An email is sent here when the gate PC has not checked in for 15 minutes, and again when it is back online. Separate more than one address with commas. Leave empty to switch the alert off.') ?>
+                            ]) ?>
 
                         
                         <div class="gs-section-divider"></div>
@@ -197,20 +218,21 @@ $headerOptions = [
                         <?= $form->field($model, 'guestMailEnabled')->checkbox(['label' => 'Send the welcome and thank-you emails']) ?>
 
                         <?= $form->field($model, 'guestMailTestTo')
-                            ->textInput(['placeholder' => 'e.g. you@example.com'])
-                            ->hint('While testing, put your own address here: every guest email then goes to you only (the subject shows the real guest). Leave empty to send to the guests.') ?>
+                            ->label($tip('guestMailTestTo', 'While testing, put your own address here: every guest email then goes to you only (the subject shows the real guest). Leave empty to send to the guests.'))
+                            ->textInput(['placeholder' => 'e.g. you@example.com']) ?>
 
                         <?= $form->field($model, 'guestQuietHours')->textInput(['placeholder' => 'e.g. 10:30 pm to 7:30 am']) ?>
                         <?= $form->field($model, 'guestWifiName')->textInput() ?>
                         <?= $form->field($model, 'guestWifiPassword', [
                             'template' => "{label}\n<div class=\"gs-pw\">{input}<button type=\"button\" class=\"btn btn-outline-secondary gs-pw-toggle\" aria-label=\"Show password\" aria-pressed=\"false\">Show</button></div>\n{hint}\n{error}",
-                        ])->passwordInput(['autocomplete' => 'new-password'])
-                          ->hint('Shown to the guest in the welcome email. It is not saved in the change history.') ?>
-                        <?= $form->field($model, 'guestEmergencyPhone')->textInput(['placeholder' => 'e.g. 01234 567890'])
-                            ->hint('Shown in the welcome email (emergency) and the thank-you email (lost property). The email always tells guests to call 999 first.') ?>
+                        ])->label($tip('guestWifiPassword', 'Shown to the guest in the welcome email. It is not saved in the change history.'))
+                          ->passwordInput(['autocomplete' => 'new-password']) ?>
+                        <?= $form->field($model, 'guestEmergencyPhone')
+                            ->label($tip('guestEmergencyPhone', 'Shown in the welcome email (emergency) and the thank-you email (lost property). The email always tells guests to call 999 first.'))
+                            ->textInput(['placeholder' => 'e.g. 01234 567890']) ?>
                         <?= $form->field($model, 'guestEmergencyNote')->textarea(['rows' => 2, 'style' => 'height:auto;', 'placeholder' => 'e.g. Warden on site 24 hours. Fire point is by the shower block.']) ?>
-                        <?= $form->field($model, 'guestMapUrl')->textInput(['placeholder' => 'https://...'])->hint('A link to the site map (PDF or web page). Leave empty to leave the map out.') ?>
-                        <?= $form->field($model, 'guestReviewUrl')->textInput(['placeholder' => 'https://...'])->hint('For example your Google review page. Leave empty to leave it out.') ?>
+                        <?= $form->field($model, 'guestMapUrl')->label($tip('guestMapUrl', 'A link to the site map (PDF or web page). Leave empty to leave the map out.'))->textInput(['placeholder' => 'https://...']) ?>
+                        <?= $form->field($model, 'guestReviewUrl')->label($tip('guestReviewUrl', 'For example your Google review page. Leave empty to leave it out.'))->textInput(['placeholder' => 'https://...']) ?>
                         <?= $form->field($model, 'guestExtraNote')->textarea(['rows' => 3, 'style' => 'height:auto;', 'placeholder' => 'e.g. Dogs must be on a lead. Campfires are not allowed.']) ?>
 
                         
@@ -230,10 +252,12 @@ $headerOptions = [
                         </p>
                         
                         <?= $form->field($model, 'overstayEnabled')->checkbox(['label' => 'Check for overstaying vehicles and send alerts']) ?>
-                        <?= $form->field($model, 'overstayPreHours')->textInput(['type' => 'number', 'min' => 0, 'max' => 12])
-                            ->hint('Guest gets a "your stay ends soon" email this many hours before the leaving day time in "Entry allowed until". 0 = no early email. After that time the guest still has the "Exit extra hours" above to leave; when those run out it counts as an overstay.') ?>
-                        <?= $form->field($model, 'overstayStaffEmail')->textInput(['placeholder' => 'e.g. manager@example.com, owner@example.com'])
-                            ->hint('Staff alert addresses, separated by commas. Leave empty to use the gate PC offline alert address. One email when a car is first found, then once a day while it is still there.') ?>
+                        <?= $form->field($model, 'overstayPreHours')
+                            ->label($tip('overstayPreHours', 'Guest gets a "your stay ends soon" email this many hours before the leaving day time in "Entry allowed until". 0 = no early email. After that time the guest still has the "Exit extra hours" above to leave; when those run out it counts as an overstay.'))
+                            ->textInput(['type' => 'number', 'min' => 0, 'max' => 12]) ?>
+                        <?= $form->field($model, 'overstayStaffEmail')
+                            ->label($tip('overstayStaffEmail', 'Staff alert addresses, separated by commas. Leave empty to use the gate PC offline alert address. One email when a car is first found, then once a day while it is still there.'))
+                            ->textInput(['placeholder' => 'e.g. manager@example.com, owner@example.com']) ?>
                         <?= $form->field($model, 'overstayGuestReminder')->checkbox(['label' => 'Email the guest a reminder (max 3, once a day)']) ?>
                         <?= $form->field($model, 'overstayGuestNote')->textarea(['rows' => 2, 'style' => 'height:auto;', 'placeholder' => 'e.g. Please call reception if you need more time.']) ?>
 

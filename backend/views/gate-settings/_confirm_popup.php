@@ -70,7 +70,14 @@ $this->registerJs(<<<'JS'
     var el = form.querySelector('[name="' + name + '"]');
     var group = el && el.closest ? el.closest('.form-group') : null;
     var lab = group ? group.querySelector('label.control-label, label') : null;
-    var txt = lab ? lab.textContent.trim() : name;
+    var txt = name;
+    if (lab) {
+      // use only the label name: leave out the "?" help icon and its tooltip text
+      var copy = lab.cloneNode(true);
+      var tips = copy.querySelectorAll('.gs-tip');
+      for (var i = 0; i < tips.length; i++) { tips[i].parentNode.removeChild(tips[i]); }
+      txt = copy.textContent.trim();
+    }
     return txt || name;
   }
   function valueOf(form, name) {
