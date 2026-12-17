@@ -580,7 +580,28 @@ $this->registerCss(<<<'CSS'
 .meeting-notes-footer {
     display: flex;
     justify-content: flex-end;
+    gap: 10px;
     margin-top: 10px;
+}
+
+.meeting-notes-cancel {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 5px;
+    background: #e9ecef;
+    color: #333;
+    font-size: 12px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.meeting-notes-cancel:hover {
+    background: #dee2e6;
+}
+
+.meeting-notes-cancel:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
 }
 
 #meetingVehicleRegistration {
@@ -913,7 +934,8 @@ $this->registerCss(<<<'CSS'
         flex-direction: column;
     }
 
-    .meeting-notes-save {
+    .meeting-notes-save,
+    .meeting-notes-cancel {
         width: 100%;
     }
 }
@@ -2495,6 +2517,9 @@ JS
                 </div>
 
                 <div class="meeting-notes-footer">
+                    <button type="button" id="cancelMeetingNote" class="meeting-notes-cancel">
+                        Cancel
+                    </button>
                     <button type="button" id="saveMeetingNote" class="meeting-notes-save">
                         Save Note
                     </button>
@@ -2531,6 +2556,7 @@ $js = <<<JS
     // const textarea = document.getElementById('meetingNoteText');
     // const charCount = document.getElementById('meetingNoteCharCount');
     const saveBtn = document.getElementById('saveMeetingNote');
+    const cancelBtn = document.getElementById('cancelMeetingNote');
     const notesList = document.getElementById('meetingNotesList');
     const message = document.getElementById('meetingNotesMessage');
 
@@ -2764,6 +2790,7 @@ $js = <<<JS
 
     // Close popup
     closeBtn.addEventListener('click', closeModal);
+    cancelBtn.addEventListener('click', closeModal);
 
     modal.addEventListener('click', function (event) {
         if (event.target === modal) {
@@ -2807,6 +2834,7 @@ $js = <<<JS
         }
 
         saveBtn.disabled = true;
+        cancelBtn.disabled = true;
         saveBtn.textContent = 'Saving...';
         message.textContent = '';
 
@@ -2856,6 +2884,7 @@ updateCharacterCounter();
         })
         .finally(function () {
             saveBtn.disabled = false;
+            cancelBtn.disabled = false;
             saveBtn.textContent = 'Save Note';
         });
     });
