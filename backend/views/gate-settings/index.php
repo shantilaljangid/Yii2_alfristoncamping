@@ -11,6 +11,50 @@ $this->registerCssFile("@web/css/gate-settings.css");
 
 // WiFi password field: password-style input with a Show / Hide button
 $this->registerCss('.gate-settings .gs-pw{display:flex;gap:8px;align-items:stretch}.gate-settings .gs-pw .form-control{flex:1 1 auto;min-width:0}.gate-settings .gs-pw .gs-pw-toggle{flex:0 0 auto;min-width:68px}');
+// Live example: what the times do to a sample booking (same sums as AnprService::window())
+$this->registerCss('.gate-settings .gs-example #gs-example-text b{font-weight:700}');
+$this->registerJs(<<<'JS'
+(function () {
+  var box = document.getElementById('gs-example');
+  var out = document.getElementById('gs-example-text');
+  var from = document.getElementById('gatesettingsform-accessfromtime');
+  var until = document.getElementById('gatesettingsform-accesstotime');
+  var extra = document.getElementById('gatesettingsform-exitgracehours');
+  if (!box || !out || !from || !until || !extra) { return; }
+  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var grace = parseInt(box.getAttribute('data-grace'), 10) || 0;
+
+  function day(s) { var p = s.split('-'); return Date.UTC(+p[0], +p[1] - 1, +p[2]); }
+  function secs(t) {                                   // "HH:MM" or "HH:MM:SS" -> ms since midnight, or null
+    var m = /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(t.trim());
+    return m ? ((+m[1]) * 3600 + (+m[2]) * 60 + (+(m[3] || 0))) * 1000 : null;
+  }
+  function two(n) { return (n < 10 ? '0' : '') + n; }
+  function fmt(ms) { var d = new Date(ms); return d.getUTCDate() + ' ' + MON[d.getUTCMonth()] + ' ' + two(d.getUTCHours()) + ':' + two(d.getUTCMinutes()); }
+  function b(text) { var e = document.createElement('b'); e.textContent = text; return e; }
+  function add(parent, x) { parent.appendChild(typeof x === 'string' ? document.createTextNode(x) : x); }
+
+  function update() {
+    var a = day(box.getAttribute('data-arrive')), l = day(box.getAttribute('data-leave'));
+    var tf = secs(from.value), tu = secs(until.value), h = parseInt(extra.value, 10);
+    var r = document.querySelector('input[name="GateSettingsForm[exitPolicy]"]:checked');
+    out.textContent = '';
+    if (tf === null || tu === null || isNaN(h)) { out.textContent = 'fill in the times above to see an example.'; return; }
+    var enterFrom = a + tf - grace * 3600000, enterTo = l + tu + grace * 3600000, leaveTo = enterTo + h * 3600000;
+    var da = new Date(a), dl = new Date(l);
+    var span = da.getUTCDate() + (da.getUTCMonth() !== dl.getUTCMonth() ? ' ' + MON[da.getUTCMonth()] : '') + '-' + dl.getUTCDate() + ' ' + MON[dl.getUTCMonth()];
+    add(out, 'Booking '); add(out, b(span)); add(out, ': enters from '); add(out, b(fmt(enterFrom)));
+    add(out, ' to '); add(out, b(fmt(enterTo)));
+    if (r && r.value === 'Any') { add(out, ', and any car can leave at any time (exit rule "Any").'); }
+    else { add(out, ', leaves until '); add(out, b(fmt(leaveTo))); add(out, '.'); }
+  }
+  document.addEventListener('input', update);
+  document.addEventListener('change', update);
+  update();
+})();
+JS
+);
+
 // Exit warning (rule "Booked" + few extra hours): shown / hidden live while the form is changed
 $this->registerCss('.gate-settings .gs-exit-warning{margin:4px 0 20px;padding:12px 16px;background:#fff4df;border:1px solid #f4d79b;border-radius:6px;color:#7a5200;font-size:14px;line-height:1.5}');
 $this->registerJs('
@@ -223,16 +267,19 @@ $headerOptions = [
                             will be locked out at the exit gate. We suggest at least <?= GateSettingsForm::EXIT_GRACE_WARN_BELOW ?> hours.
                         </div>
 
-                        <div class="alert alert-info gs-example">
+                        <?php
+                        // sample stay for the live example: arrives tomorrow, leaves two days later (UK dates, not a real booking)
+                        $exArrive = Yii::$app->anpr->now('Y-m-d', '+1 day');
+                        $exLeave  = Yii::$app->anpr->now('Y-m-d', '+3 days');
+                        ?>
+                        <div class="alert alert-info gs-example" id="gs-example"
+                             data-arrive="<?= Html::encode($exArrive) ?>"
+                             data-leave="<?= Html::encode($exLeave) ?>"
+                             data-grace="<?= (int)Yii::$app->anpr->graceHours ?>">
                             <strong>Example with the values above:</strong>
-                            a stay from 13 Aug to 14 Aug can enter from
-                            13 Aug <?= Html::encode($model->accessFromTime) ?>
-                            until
-                            14 Aug <?= Html::encode($model->accessToTime) ?>,
-                            and leave until
-                            <?= (int) $model->exitGraceHours ?> hour(s) after that.
+                            <span id="gs-example-text"></span>
                             <br>
-                            Staff and emergency vehicles follow their own dates.
+                            &bull; Staff and emergency vehicles follow their own dates.
                             Emergency mode ignores these rules.
                         </div>
 
