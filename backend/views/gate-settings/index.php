@@ -11,6 +11,27 @@ $this->registerCssFile("@web/css/gate-settings.css");
 
 // WiFi password field: password-style input with a Show / Hide button
 $this->registerCss('.gate-settings .gs-pw{display:flex;gap:8px;align-items:stretch}.gate-settings .gs-pw .form-control{flex:1 1 auto;min-width:0}.gate-settings .gs-pw .gs-pw-toggle{flex:0 0 auto;min-width:68px}');
+// Exit warning (rule "Booked" + few extra hours): shown / hidden live while the form is changed
+$this->registerCss('.gate-settings .gs-exit-warning{margin:4px 0 20px;padding:12px 16px;background:#fff4df;border:1px solid #f4d79b;border-radius:6px;color:#7a5200;font-size:14px;line-height:1.5}');
+$this->registerJs('
+(function () {
+  var warn = document.getElementById("gs-exit-warning");
+  var hours = document.getElementById("gatesettingsform-exitgracehours");
+  var until = document.getElementById("gatesettingsform-accesstotime");
+  if (!warn || !hours) { return; }
+  var limit = ' . (int)GateSettingsForm::EXIT_GRACE_WARN_BELOW . ';
+  function update() {
+    var r = document.querySelector("input[name=\"GateSettingsForm[exitPolicy]\"]:checked");
+    var h = parseInt(hours.value, 10);
+    var show = !!r && r.value === "Booked" && !isNaN(h) && h < limit;
+    warn.hidden = !show;
+    var a = warn.querySelector("[data-gs-hours]"); if (a) { a.textContent = isNaN(h) ? "" : h; }
+    var b = warn.querySelector("[data-gs-until]"); if (b && until) { b.textContent = until.value; }
+  }
+  document.addEventListener("input", update);
+  document.addEventListener("change", update);
+})();
+');
 $this->registerCss('
 .gate-settings .gs-tip{position:relative;display:inline-block;width:18px;height:18px;line-height:18px;margin-left:6px;border-radius:50%;background:#78909c;color:#fff;font-size:12px;font-weight:700;text-align:center;cursor:help;vertical-align:middle;text-transform:none;letter-spacing:0}
 .gate-settings .gs-tip:hover,.gate-settings .gs-tip:focus,.gate-settings .gs-tip.is-open{background:#4a6f82;outline:0}
@@ -195,6 +216,13 @@ $headerOptions = [
                             ]
                         ) ?>
 
+                        <?php $exitWarnOn = $model->exitPolicy === 'Booked' && (int)$model->exitGraceHours < GateSettingsForm::EXIT_GRACE_WARN_BELOW; ?>
+                        <div id="gs-exit-warning" class="gs-exit-warning" role="alert" <?= $exitWarnOn ? '' : 'hidden' ?>>
+                            <b>Warning:</b> the exit rule is "Booked" and "Exit extra hours" is only <b data-gs-hours><?= (int)$model->exitGraceHours ?></b>.
+                            A guest who leaves even a minute after the "Entry until" time (<b data-gs-until><?= Html::encode($model->accessToTime) ?></b>) on the leaving day
+                            will be locked out at the exit gate. We suggest at least <?= GateSettingsForm::EXIT_GRACE_WARN_BELOW ?> hours.
+                        </div>
+
                         <div class="alert alert-info gs-example">
                             <strong>Example with the values above:</strong>
                             a stay from 13 Aug to 14 Aug can enter from
@@ -282,6 +310,7 @@ $headerOptions = [
                                 'data-message'      => 'The new settings apply at the gates within about a minute.',
                                 'data-ok'           => 'Yes, save settings',
                                 'data-summary'      => '1',   // the popup lists what changed
+                                'data-warning-from' => 'gs-exit-warning',   // and repeats the exit warning while it is shown
                             ]) ?>
 
                             <?= Html::a('Reset', Yii::$app->request->url, [

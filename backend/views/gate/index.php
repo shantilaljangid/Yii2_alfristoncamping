@@ -369,6 +369,8 @@ a.acp-stat:hover{box-shadow:0 4px 12px rgba(0,0,0,.14);transform:translateY(-1px
 .acp-read-result.is-other{background:#eef1f4;color:#475467;border:1px solid #e1e5ea}
 .acp-chip{display:inline-flex;align-items:center;gap:5px;background:#f1f3f5;border:1px solid #e7eaee;border-radius:20px;padding:4px 10px;margin-right:2px;font-size:11.5px;white-space:nowrap}
 .acp-gate-settings-row{gap:8px 10px}
+.acp-exit-warn{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:8px;padding:8px 12px;background:#fff4df;border:1px solid #f4d79b;border-radius:8px;color:#7a5200;font-size:12.5px}
+.acp-exit-warn .acp-settings-change{margin-left:auto;color:#7a5200!important}
 .acp-device{background:#fff;border:1px solid #e3e6ea;border-left:5px solid #0d6efd;border-radius:8px;padding:12px 16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
 .acp-device.is-emergency{border-color:#dc3545;border-left-color:#dc3545;box-shadow:0 0 0 2px rgba(220,53,69,.2)}
 .acp-device-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 28px}
@@ -1526,6 +1528,13 @@ $shortDate = function ($d) {
                         <span class="acp-chip">Exit rule <b><?= Html::encode($stats['settings']['exit_policy']) ?></b></span>
                         <?= Html::a('<i class="bi bi-sliders" aria-hidden="true"></i> Change', ['gate-settings/index'], ['class' => 'acp-settings-change']) ?>
                     </div>
+                    <?php if ($stats['settings']['exit_policy'] === 'Booked' && (int)$stats['settings']['extra_hours'] < \backend\models\GateSettingsForm::EXIT_GRACE_WARN_BELOW): ?>
+                        <div class="acp-exit-warn" role="alert">
+                            <span aria-hidden="true">⚠</span>
+                            <span><b>Warning:</b> exit rule is "Booked" with only <b>+<?= (int)$stats['settings']['extra_hours'] ?>h</b> to leave. A guest who leaves even a minute after <b><?= Html::encode(substr($stats['settings']['entry_until'], 0, 5)) ?></b> on the leaving day is locked out at the exit gate.</span>
+                            <?= Html::a('Change', ['gate-settings/index'], ['class' => 'acp-settings-change']) ?>
+                        </div>
+                    <?php endif; ?>
                     <?php
                     try {
                         $overstayOpen = (int)\common\models\GateOverstay::find()->where(['status' => 'open'])->count();

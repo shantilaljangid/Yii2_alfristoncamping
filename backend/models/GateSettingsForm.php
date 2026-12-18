@@ -12,6 +12,9 @@ use yii\validators\EmailValidator;
  */
 class GateSettingsForm extends Model
 {
+    /** Rule "Booked" with fewer extra hours than this shows a warning (a guest leaving just late is locked out). */
+    const EXIT_GRACE_WARN_BELOW = 2;
+
     const POLICIES = [
         'Booked' => 'Booked - only cars on a booking (and staff/emergency vehicles) can leave',
         'Any'    => 'Any - every car can leave',

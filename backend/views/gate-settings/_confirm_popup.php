@@ -22,6 +22,7 @@ $this->registerCss(<<<'CSS'
 .gm-title{font-size:19px;font-weight:700;margin:0;line-height:1.25}
 .gm-body{padding:6px 20px 4px;color:#444;font-size:14px}
 .gm-body p{margin:6px 0}
+.gm-body p.gm-warn{margin:10px 0;padding:9px 12px;background:#fff4df;border:1px solid #f4d79b;border-radius:8px;color:#7a5200;font-size:13px}
 .gm-points{margin:8px 0 6px;padding-left:18px;color:#555;font-size:13px}
 .gm-changes{margin:10px 0 6px;border:1px solid #e3e6ea;border-radius:8px;max-height:220px;overflow:auto}
 .gm-change{padding:7px 10px;font-size:13px;border-bottom:1px solid #f0f2f4}
@@ -143,6 +144,11 @@ $this->registerJs(<<<'JS'
 
     var body = h('div', 'gm-body');
     body.appendChild(h('p', '', nothing ? 'There is nothing new to save. Change a setting first.' : (btn.getAttribute('data-message') || '')));
+    // optional warning: a hidden-or-shown element on the page (data-warning-from="<id>"); shown in the popup while it is visible
+    var warnEl = btn.getAttribute('data-warning-from') ? document.getElementById(btn.getAttribute('data-warning-from')) : null;
+    if (warnEl && !warnEl.hidden && !nothing) {
+      body.appendChild(h('p', 'gm-warn', '⚠ ' + warnEl.textContent.replace(/\s+/g, ' ').trim()));
+    }
     if (changes && changes.length) {
       var box2 = h('div', 'gm-changes');
       changes.forEach(function (c) {
