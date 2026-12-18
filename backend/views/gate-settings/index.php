@@ -79,6 +79,29 @@ $labels = [
     'overstayGuestNote'      => 'Overstay reminder extra note',
 ];
 
+// History Old / New value: long text shows 3 lines, then a "View more" button (same idea as the Overstay Alerts notes)
+$clampCell = function ($text) {
+    return Html::tag('span', Html::encode((string)$text), ['class' => 'gs-val'])
+        . Html::button('View more', ['type' => 'button', 'class' => 'gs-val-toggle', 'hidden' => true]);
+};
+$this->registerCss('
+.gate-settings .gs-val{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere;line-height:1.4}
+.gate-settings .gs-val.is-open{display:block}
+.gate-settings .gs-val-toggle{border:0;background:none;padding:0;margin-top:2px;text-decoration:underline;font-size:13px;color:inherit}
+.gate-settings .gs-val-toggle:hover{color:#0d6efd}
+');
+$this->registerJs(<<<'JS'
+document.querySelectorAll('.gs-val-toggle').forEach(function (btn) {
+  var val = btn.previousElementSibling;
+  btn.hidden = val.scrollHeight <= val.clientHeight;
+  btn.addEventListener('click', function () {
+    var open = val.classList.toggle('is-open');
+    btn.textContent = open ? 'View less' : 'View more';
+  });
+});
+JS
+);
+
 // Shared header options for the history grid
 $headerOptions = [
     'class' => 'header-narrow',
@@ -361,19 +384,21 @@ $headerOptions = [
                         [
                             'attribute'      => 'old_value',
                             'label'          => 'Old value',
+                            'format'         => 'raw',
                             'contentOptions' => ['class' => 'gs-wrap'],
                             // secret settings (WiFi password) are never shown: old value "-", new value "Changed"
-                            'value'          => fn($r) => in_array($r['name'], \common\models\GateSetting::SECRET_KEYS, true)
+                            'value'          => fn($r) => $clampCell(in_array($r['name'], \common\models\GateSetting::SECRET_KEYS, true)
                                 ? '-'
-                                : ($r['old_value'] ?? '(default)'),
+                                : ($r['old_value'] ?? '(default)')),
                         ],
                         [
                             'attribute'      => 'new_value',
                             'label'          => 'New value',
+                            'format'         => 'raw',
                             'contentOptions' => ['class' => 'gs-wrap'],
-                            'value'          => fn($r) => in_array($r['name'], \common\models\GateSetting::SECRET_KEYS, true)
+                            'value'          => fn($r) => $clampCell(in_array($r['name'], \common\models\GateSetting::SECRET_KEYS, true)
                                 ? 'Changed'
-                                : $r['new_value'],
+                                : $r['new_value']),
                         ],
                     ],
                 ]); ?>
