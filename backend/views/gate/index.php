@@ -1533,8 +1533,8 @@ $shortDate = function ($d) {
                         $overstayOpen = null; // migration not run yet
                     }
                     if ($overstayOpen !== null): ?>
-                        <div class="acp-info-row" title="Cars still on site after the stay ended">
-                            <span class="acp-info-label">Overstays</span>
+                        <div class="acp-info-row acp-gate-settings-row" title="Cars still on site after the stay ended">
+                            <span class="acp-info-label"><span class="acp-settings-icon" aria-hidden="true">⚠</span> Overstays</span>
                             <span class="acp-chip"><b><?= $overstayOpen ?></b> still on site</span>
                             <?= Html::a('<i class="bi bi-exclamation-triangle" aria-hidden="true"></i> View', ['gate-overstay/index'], ['class' => 'acp-settings-change']) ?>
                         </div>
