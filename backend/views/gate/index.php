@@ -1373,17 +1373,7 @@ $shortDate = function ($d) {
     <!-- Flash Messages -->
     <div class="container-outer">
         <div class="container">
-            <?php
-            // Guest emails go to a test address only (Gate Settings): tell the admin, real guests get nothing
-            $guestTestTo = trim((string)(\common\models\GateSetting::all()[\common\models\GateSetting::GUEST_MAIL_TEST_TO] ?? ''));
-            if ($guestTestTo !== ''):
-                $this->registerCss('.gate-test-banner{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;background:#dc3545;color:#fff;border-radius:8px;padding:10px 16px;margin-bottom:12px;font-size:14px}.gate-test-banner a{color:#fff;font-weight:700;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}');
-            ?>
-                <div class="gate-test-banner" role="alert">
-                    <span><b>Guest email TEST MODE is ON.</b> Every guest email (welcome, thank-you and overstay reminders) goes to <b><?= Html::encode($guestTestTo) ?></b> only. Real guests are not getting any emails.</span>
-                    <?= Html::a('Change in Gate Settings', ['gate-settings/index']) ?>
-                </div>
-            <?php endif; ?>
+            <?= $this->render('//gate/_test_mode_banner') ?>
 
             <?php if ($stats): ?>
                 <?php

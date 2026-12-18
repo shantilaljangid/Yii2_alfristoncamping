@@ -129,6 +129,7 @@ JS
     <div class="container-outer">
         <div class="container">
             <?= $this->render('//gate/_emergency_banner') ?>
+            <?= $this->render('//gate/_test_mode_banner') ?>
 
             <?php if ($checkNowResult): ?>
                 <div class="overstay-result" role="status">

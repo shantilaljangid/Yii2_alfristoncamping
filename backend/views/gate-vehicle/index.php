@@ -39,6 +39,7 @@ $this->render('_confirm_popup');
     <div class="container-outer">
         <div class="container">
             <?= $this->render('//gate/_emergency_banner') ?>
+            <?= $this->render('//gate/_test_mode_banner') ?>
             <p class="gv-intro">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
                     <circle cx="12" cy="12" r="10"></circle>
