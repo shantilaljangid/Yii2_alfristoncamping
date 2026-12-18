@@ -21,6 +21,7 @@ use yii\helpers\ArrayHelper;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 
+//new git branch create ai-assistent
 /**
  * Admin: gate status, plate log with photos, "Open gate" button.
  */
